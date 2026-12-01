@@ -24,19 +24,25 @@ Documentation = "https://AnswerDotAI.github.io/fastllm-claude-code/"
 [tool.chkstyle]
 skip_paths = ["_modidx.py", "_proc"]
 
-[project.entry-points.nbdev]
-fastllm_claude_code = "fastllm_claude_code._modidx:d"
-
+[tool.fastship]
+to-meta = ["export"]
+allowed-metadata-keys = ['solveit']
+allowed-cell-metadata-keys = ['solveit_ai']
+math = "dollars"
+title = "fastllm-claude-code"
+site-url = "https://AnswerDotAI.github.io/fastllm-claude-code"
+description = "Claude Code API for fastllm"
+open-graph = true
+twitter-card = true
+toc = true
 [project.entry-points."fastllm.apis"]
 claude_code = "fastllm_claude_code.core"
 
+[project.entry-points.fastship]
+fastllm_claude_code = "fastllm_claude_code._modidx:d"
 [tool.setuptools.dynamic]
 version = {attr = "fastllm_claude_code.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["fastllm_claude_code"]
 
-[tool.nbdev]
-to_meta = ["export"]
-allowed_metadata_keys = ['solveit']
-allowed_cell_metadata_keys = ['solveit_ai']
