@@ -22,7 +22,7 @@ from fastcore.utils import *
 from fastllm.types import *
 from aidialog.msg_parts import ToolUse, Completion
 from fastllm.anthropic import norm_sse_event, norm_tool_calls, norm_parts, norm_finish, norm_usage, finalize_usage, delta_index_fn, collate_raw, cost
-from fastllm.streaming import mk_acollect_stream, Delta
+from fastllm.streaming import mk_acollect_stream
 from fasttransport.errors import APIError
 from fastclaude.core import astream, unqual, SERVER_TOOLS
 
@@ -53,35 +53,17 @@ def _reidx():
     return f
 
 
-# %% #0472dcdd
-class _ToolBlocks:
-    def __init__(self): self.open,self.complete = {},set()
-
-# %% #e44bd0cd
-@patch
-def observe(self:_ToolBlocks, ev, delta, native_tools=()):
-    for call in delta.tool_calls or []:
-        call.server |= call.name in native_tools
-        call.name = unqual(call.name)
-    et,idx = ev.get('type'),ev.get('index')
-    if et=='content_block_start' and delta.tool_calls: self.open[idx] = delta.tool_calls[0]
-    elif et=='content_block_delta' and delta.tool_calls and (nested_idx(ev, 'delta', 'partial_json') or '').endswith('}'):
-        self.complete.add(idx)
-    if et!='content_block_stop' or (call := self.open.pop(idx, None)) is None or idx in self.complete: return
-    return Delta(tool_calls=[ToolUse(id=call.id, name=call.name, arguments={}, server=call.server)], raw=dict(index=idx))
-
 # %% #03b85a86
 async def _claude_deltas(run):
     "Normalize one ClaudeRun turn to FastLLM deltas"
     reindex = _reidx()
-    blocks = _ToolBlocks()
     async for m in run:
         if m.get('type')!='stream_event': continue
-        ev = reindex(m['event'])
-        d = norm_sse_event(ev)
-        extra = blocks.observe(ev, d, run.native_tools)
+        d = norm_sse_event(reindex(m['event']))
+        for call in d.tool_calls or []:
+            call.server |= call.name in run.native_tools
+            call.name = unqual(call.name)
         yield d
-        if extra: yield extra
 
 # %% #fba0b23a
 def _check_run(run, payload):
