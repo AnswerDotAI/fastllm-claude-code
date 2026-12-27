@@ -60,7 +60,8 @@ async def _claude_deltas(run):
     async for m in run:
         if m.get('type')!='stream_event': continue
         d = norm_sse_event(reindex(m['event']))
-        for call in d.tool_calls or []:
+        for call in d.parts:
+            if not isinstance(call, ToolUse): continue
             call.server |= call.name in run.native_tools
             call.name = unqual(call.name)
         yield d
