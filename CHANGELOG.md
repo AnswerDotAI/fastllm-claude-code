@@ -2,6 +2,14 @@
 
 <!-- do not remove -->
 
+## 0.0.19
+
+### Bug Fixes
+
+- Read Claude Code tool calls from FastLLM's ordered stream parts ([#24](https://github.com/AnswerDotAI/fastllm-claude-code/pull/24)), thanks to [@jph00](https://github.com/jph00)
+- duplicate `ToolUse` block created when tool with zero args is called ([#22](https://github.com/AnswerDotAI/fastllm-claude-code/issues/22))
+
+
 ## 0.0.18
 
 ### Bugs Squashed
